@@ -1,12 +1,18 @@
 package com.labvault.lab_equipment_management_api.domain;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 @Table(name = "labs")
+@Getter
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@Accessors(chain = false)
 public class Lab extends AuditedEntity {
 
     @Id
@@ -25,36 +31,13 @@ public class Lab extends AuditedEntity {
     @OneToMany(mappedBy = "lab", fetch = FetchType.LAZY)
     private List<Equipment> equipment = new ArrayList<>();
 
-    protected Lab() {
+    void addEquipment(Equipment item) {
+        this.equipment.add(item);
     }
 
     public Lab(String name, String building, String description) {
         this.name = name;
         this.building = building;
         this.description = description;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getBuilding() {
-        return building;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public List<Equipment> getEquipment() {
-        return equipment;
-    }
-
-    void addEquipment(Equipment item) {
-        this.equipment.add(item);
     }
 }

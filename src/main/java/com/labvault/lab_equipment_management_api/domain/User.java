@@ -5,10 +5,17 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
+
 @Entity
 @Table(name = "users", uniqueConstraints = {
         @UniqueConstraint(name = "uk_users_email", columnNames = "email")
 })
+@Getter
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@Accessors(chain = false)
 public class User extends AuditedEntity {
 
     @Id
@@ -31,7 +38,8 @@ public class User extends AuditedEntity {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Booking> bookings = new ArrayList<>();
 
-    protected User() {
+    void addBooking(Booking booking) {
+        this.bookings.add(booking);
     }
 
     public User(
@@ -43,33 +51,5 @@ public class User extends AuditedEntity {
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getPasswordHash() {
-        return passwordHash;
-    }
-
-    public UserRole getRole() {
-        return role;
-    }
-
-    public List<Booking> getBookings() {
-        return bookings;
-    }
-
-    void addBooking(Booking booking) {
-        this.bookings.add(booking);
     }
 }

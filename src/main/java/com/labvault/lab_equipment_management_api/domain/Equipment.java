@@ -1,6 +1,9 @@
 package com.labvault.lab_equipment_management_api.domain;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,6 +13,9 @@ import java.util.Objects;
 @Table(name = "equipment", uniqueConstraints = {
         @UniqueConstraint(name = "uk_equipment_asset_tag", columnNames = "asset_tag")
 })
+@Getter
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@Accessors(chain = false)
 public class Equipment extends AuditedEntity {
 
     @Id
@@ -36,7 +42,8 @@ public class Equipment extends AuditedEntity {
     @OneToMany(mappedBy = "equipment", fetch = FetchType.LAZY)
     private List<Booking> bookings = new ArrayList<>();
 
-    protected Equipment() {
+    void addBooking(Booking booking) {
+        this.bookings.add(booking);
     }
 
     public Equipment(
@@ -52,37 +59,5 @@ public class Equipment extends AuditedEntity {
         this.status = Objects.requireNonNull(status);
 
         lab.addEquipment(this);
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public Lab getLab() {
-        return lab;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getAssetTag() {
-        return assetTag;
-    }
-
-    public EquipmentStatus getStatus() {
-        return status;
-    }
-
-    public List<Booking> getBookings() {
-        return bookings;
-    }
-
-    void addBooking(Booking booking) {
-        this.bookings.add(booking);
     }
 }

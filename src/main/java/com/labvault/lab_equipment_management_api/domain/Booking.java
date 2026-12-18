@@ -1,12 +1,18 @@
 package com.labvault.lab_equipment_management_api.domain;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.Accessors;
 
 import java.time.Instant;
 import java.util.Objects;
 
 @Entity
 @Table(name = "bookings")
+@Getter
+@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@Accessors(chain = false)
 public class Booking extends AuditedEntity {
 
     @Id
@@ -46,9 +52,6 @@ public class Booking extends AuditedEntity {
     @Version
     private Long version;
 
-    protected Booking() {
-    }
-
     public Booking(
             User user,
             Equipment equipment,
@@ -69,45 +72,5 @@ public class Booking extends AuditedEntity {
 
         user.addBooking(this);
         equipment.addBooking(this);
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public Equipment getEquipment() {
-        return equipment;
-    }
-
-    public Instant getStartAt() {
-        return startAt;
-    }
-
-    public Instant getEndAt() {
-        return endAt;
-    }
-
-    public BookingStatus getStatus() {
-        return status;
-    }
-
-    public String getRequestNote() {
-        return requestNote;
-    }
-
-    public User getReviewer() {
-        return reviewer;
-    }
-
-    public Instant getReviewedAt() {
-        return reviewedAt;
-    }
-
-    public Long getVersion() {
-        return version;
     }
 }
