@@ -4,20 +4,21 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import com.labvault.lab_equipment_management_api.config.BannerFormatter;
+// import com.labvault.lab_equipment_management_api.config.BannerFormatter;
+import com.labvault.lab_equipment_management_api.repository.UserRepository;
 
 @Component
 public class StartupPrinter implements ApplicationRunner {
 
-    private final BannerFormatter bannerFormatter;
+    private final UserRepository userRepository;
 
-    public StartupPrinter(BannerFormatter bannerFormatter) {
-        this.bannerFormatter = bannerFormatter;
+    public StartupPrinter(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
         System.out.println(
-                bannerFormatter.format(""));
+                userRepository.findById(1L));
     }
 }
