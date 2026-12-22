@@ -14,6 +14,7 @@ import com.labvault.lab_equipment_management_api.repository.LabRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class LabService {
 
     private final LabRepository labRepository;
@@ -33,13 +34,11 @@ public class LabService {
         return LabMapper.toResponse(saved);
     }
 
-    @Transactional(readOnly = true)
     public Page<LabResponse> getList(Pageable pageable) {
         return labRepository.findAll(pageable)
                 .map(LabMapper::toResponse);
     }
 
-    @Transactional(readOnly = true)
     public LabResponse getById(Long id) {
         Lab lab = labRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Lab not found: " + id));

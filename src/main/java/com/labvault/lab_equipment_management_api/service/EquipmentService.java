@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class EquipmentService {
 
     private final EquipmentRepository equipmentRepository;
@@ -44,7 +45,6 @@ public class EquipmentService {
         return EquipmentMapper.toResponse(saved);
     }
 
-    @Transactional(readOnly = true)
     public Page<EquipmentResponse> list(Long labId, Pageable pageable) {
 
         Page<Equipment> equipmentPage;
@@ -58,7 +58,6 @@ public class EquipmentService {
         return equipmentPage.map(EquipmentMapper::toResponse);
     }
 
-    @Transactional(readOnly = true)
     public EquipmentResponse getById(Long id) {
         Equipment equipment = equipmentRepository.findWithLabById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
