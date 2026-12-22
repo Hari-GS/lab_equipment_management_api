@@ -7,14 +7,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import com.labvault.lab_equipment_management_api.dto.response.EquipmentSummaryResponse;
+import com.labvault.lab_equipment_management_api.dto.response.EquipmentResponse;
 
 @RestController
 @RequestMapping("/api/v1/labs")
 public class LabController {
 
     @GetMapping
-    public Page<EquipmentSummaryResponse> listLabs(
+    public Page<EquipmentResponse> listLabs(
             @PageableDefault(size = 20, sort = "name", direction = Sort.Direction.ASC) Pageable pageable) {
 
         return Page.empty(pageable);
