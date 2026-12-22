@@ -4,19 +4,26 @@ import com.labvault.lab_equipment_management_api.domain.Equipment;
 import com.labvault.lab_equipment_management_api.domain.EquipmentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import java.util.List;
+import java.util.Optional;
 
-public interface EquipmentRepository extends JpaRepository<Equipment, Long> {
+public interface EquipmentRepository
+        extends JpaRepository<Equipment, Long> {
 
+    // Single equipment with its associated lab
+    @EntityGraph(attributePaths = "lab")
+    Optional<Equipment> findWithLabById(Long id);
+
+    // All equipment belonging to a particular lab
+    @EntityGraph(attributePaths = "lab")
     Page<Equipment> findByLabId(Long labId, Pageable pageable);
 
-    Page<Equipment> findByLabIdAndStatus(Long labId, EquipmentStatus status, Pageable pageable);
+    // Paginated equipment with associated lab
+    @EntityGraph(attributePaths = "lab")
+    Page<Equipment> findAll(Pageable pageable);
 
-    @Query("select e from Equipment e left join fetch e.lab where e.lab.id = :labId")
-    Page<Equipment> findByLabFetchJoin(@Param("labId") Long labId, Pageable pageable);
-
+    // Equipment filtered by status
     List<Equipment> findByStatus(EquipmentStatus status);
 }
