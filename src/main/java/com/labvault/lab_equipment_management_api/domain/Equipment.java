@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Entity
-@Table(name = "equipment", uniqueConstraints = {
+@Table(name = "equipments", uniqueConstraints = {
         @UniqueConstraint(name = "uk_equipment_asset_tag", columnNames = "asset_tag")
 })
 @Getter
