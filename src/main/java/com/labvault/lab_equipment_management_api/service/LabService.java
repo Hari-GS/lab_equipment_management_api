@@ -33,7 +33,8 @@ public class LabService {
         return LabMapper.toResponse(saved);
     }
 
-    public Page<LabResponse> list(Pageable pageable) {
+    @Transactional(readOnly = true)
+    public Page<LabResponse> getList(Pageable pageable) {
         return labRepository.findAll(pageable)
                 .map(LabMapper::toResponse);
     }
