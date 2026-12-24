@@ -1,21 +1,30 @@
 package com.labvault.lab_equipment_management_api.domain;
 
-import jakarta.persistence.*;
-
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.experimental.Accessors;
 
 @Entity
 @Table(name = "users", uniqueConstraints = {
         @UniqueConstraint(name = "uk_users_email", columnNames = "email")
 })
 @Getter
-@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
-@Accessors(chain = false)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User extends AuditedEntity {
 
     @Id
@@ -35,6 +44,12 @@ public class User extends AuditedEntity {
     @Column(nullable = false, length = 20)
     private UserRole role;
 
+    @Column(nullable = false)
+    private boolean enabled = true;
+
+    @Column(nullable = false)
+    private boolean accountLocked = false;
+
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private List<Booking> bookings = new ArrayList<>();
 
@@ -42,14 +57,12 @@ public class User extends AuditedEntity {
         this.bookings.add(booking);
     }
 
-    public User(
-            String fullName,
-            String email,
-            String passwordHash,
-            UserRole role) {
+    public User(String fullName, String email, String passwordHash, UserRole role) {
         this.fullName = fullName;
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
+        this.enabled = true;
+        this.accountLocked = false;
     }
 }

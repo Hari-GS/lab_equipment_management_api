@@ -69,6 +69,32 @@ public class GlobalExceptionHandler {
                                 .body(problem);
         }
 
+        @ExceptionHandler(BookingConflictException.class)
+        public ResponseEntity<ProblemDetail> handleBadRequest(
+                        BookingConflictException ex) {
+
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                HttpStatus.CONFLICT,
+                                ex.getMessage());
+
+                problem.setTitle("Cannot Send Overlapping Request");
+
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                                .body(problem);
+        }
+
+        @ExceptionHandler(DuplicateEmailException.class)
+        public ResponseEntity<ProblemDetail> handleDuplicateEmail(DuplicateEmailException ex) {
+                ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                                HttpStatus.CONFLICT,
+                                ex.getMessage());
+
+                problem.setTitle("Email already registered");
+                problem.setType(URI.create("urn:labvault:problem:duplicate-email"));
+
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(problem);
+        }
+
         @ExceptionHandler(Exception.class)
         public ResponseEntity<ProblemDetail> handleUnexpectedException(
                         Exception ex) {

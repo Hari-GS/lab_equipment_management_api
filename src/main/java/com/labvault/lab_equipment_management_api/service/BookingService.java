@@ -8,6 +8,7 @@ import com.labvault.lab_equipment_management_api.domain.Equipment;
 import com.labvault.lab_equipment_management_api.domain.User;
 import com.labvault.lab_equipment_management_api.dto.request.CreateBookingRequest;
 import com.labvault.lab_equipment_management_api.dto.response.BookingResponse;
+import com.labvault.lab_equipment_management_api.exception.BookingConflictException;
 import com.labvault.lab_equipment_management_api.exception.ResourceNotFoundException;
 import com.labvault.lab_equipment_management_api.mapper.BookingMapper;
 import com.labvault.lab_equipment_management_api.repository.BookingRepository;
@@ -40,6 +41,25 @@ public class BookingService {
         Equipment equipment = equipmentRepository.findById(request.equipmentId())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Equipment ID " + request.equipmentId() + " is not found"));
+
+        // Validate booking period
+        if (!request.startAt().isBefore(request.endAt())) {
+            throw new IllegalArgumentException(
+                    "Booking start time must be before end time");
+        }
+
+        // Check overlapping bookings
+        boolean hasOverlap = bookingRepository
+                .existsOverlappingBooking(
+                        request.userId(),
+                        request.equipmentId(),
+                        request.startAt(),
+                        request.endAt());
+
+        if (hasOverlap) {
+            throw new BookingConflictException(
+                    "You already have a booking for this equipment during the requested period");
+        }
 
         Booking booking = new Booking(user, equipment, request.startAt(), request.endAt(), request.requestNote());
 
