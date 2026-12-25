@@ -31,3 +31,16 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Environment variables
+.env
+.env.*
+
+# Allow example configuration
+!.env.example
+
+# Personal documentation and learning materials
+ide-docs/
+learnings/
+AI_MENTOR_INSTRUCTIONS.md
+HELP.md
