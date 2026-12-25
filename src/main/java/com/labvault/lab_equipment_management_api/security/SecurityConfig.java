@@ -10,6 +10,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
@@ -25,6 +26,7 @@ import com.labvault.lab_equipment_management_api.repository.UserRepository;
 import com.labvault.lab_equipment_management_api.security.domain.UserPrincipal;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
         private final ApiAuthenticationEntryPoint authenticationEntryPoint;
@@ -114,9 +116,39 @@ public class SecurityConfig {
                                                                 "/oauth2/authorization/**",
                                                                 "/login/oauth2/code/**")
                                                 .permitAll()
-                                                .requestMatchers("/api/v1/health", "/api/v1/health/**")
-                                                .permitAll()
-                                                .requestMatchers("/api/v1/**").authenticated()
+                                                .requestMatchers("/api/v1/health", "/api/v1/health/**").permitAll()
+
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/labs/**").authenticated()
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/equipment/**").authenticated()
+
+                                                .requestMatchers(
+                                                                HttpMethod.POST, "/api/v1/labs",
+                                                                "/api/v1/equipment")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers(
+                                                                HttpMethod.PUT, "/api/v1/labs/**",
+                                                                "/api/v1/equipment/**")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers(
+                                                                HttpMethod.PATCH, "/api/v1/labs/**",
+                                                                "/api/v1/equipment/**")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers(
+                                                                HttpMethod.DELETE, "/api/v1/labs/**",
+                                                                "/api/v1/equipment/**")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/bookings")
+                                                .hasAnyRole("USER", "ADMIN")
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/bookings/**").authenticated()
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/bookings/*/cancel")
+                                                .authenticated()
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/bookings/*/approve")
+                                                .hasRole("ADMIN")
+                                                .requestMatchers(HttpMethod.POST, "/api/v1/bookings/*/reject")
+                                                .hasRole("ADMIN")
+
+                                                .requestMatchers("/api/v1/**").denyAll()
                                                 .anyRequest().denyAll())
                                 .oauth2ResourceServer(resourceServer -> resourceServer
                                                 .jwt(jwt -> jwt

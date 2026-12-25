@@ -11,6 +11,7 @@ import com.labvault.lab_equipment_management_api.repository.EquipmentRepository;
 import com.labvault.lab_equipment_management_api.repository.LabRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,7 @@ public class EquipmentService {
         this.labRepository = labRepository;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public EquipmentResponse create(CreateEquipmentRequest request) {
         Lab lab = labRepository.findById(request.labId())

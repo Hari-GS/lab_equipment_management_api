@@ -73,4 +73,41 @@ public class Booking extends AuditedEntity {
         user.addBooking(this);
         equipment.addBooking(this);
     }
+
+    public void approveBy(User reviewer) {
+        if (user.getId().equals(reviewer.getId())) {
+            throw new IllegalStateException("An administrator cannot approve their own booking.");
+        }
+
+        requirePending();
+        this.status = BookingStatus.APPROVED;
+        this.reviewer = reviewer;
+        this.reviewedAt = Instant.now();
+    }
+
+    public void rejectBy(User reviewer) {
+        if (user.getId().equals(reviewer.getId())) {
+            throw new IllegalStateException("An administrator cannot reject their own booking.");
+        }
+
+        requirePending();
+        this.status = BookingStatus.REJECTED;
+        this.reviewer = reviewer;
+        this.reviewedAt = Instant.now();
+    }
+
+    public void cancelByOwner(Long actingUserId) {
+        if (!user.getId().equals(actingUserId)) {
+            throw new IllegalStateException("Only the booking owner can cancel this booking.");
+        }
+
+        requirePending();
+        this.status = BookingStatus.CANCELLED;
+    }
+
+    private void requirePending() {
+        if (status != BookingStatus.PENDING) {
+            throw new IllegalStateException("Only pending bookings can change state.");
+        }
+    }
 }

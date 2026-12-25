@@ -1,6 +1,7 @@
 package com.labvault.lab_equipment_management_api.service;
 
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +24,7 @@ public class LabService {
         this.labRepository = labRepository;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public LabResponse create(CreateLabRequest request) {
         Lab lab = new Lab(

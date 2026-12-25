@@ -14,26 +14,28 @@ import java.util.List;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
-    Page<Booking> findByUserId(Long userId, Pageable pageable);
+        Page<Booking> findByUserId(Long userId, Pageable pageable);
 
-    List<Booking> findByUserIdAndStatus(Long userId, BookingStatus status);
+        List<Booking> findByUserIdAndStatus(Long userId, BookingStatus status);
 
-    @Query("select b from Booking b where b.equipment.id = :equipmentId and b.status in :statuses")
-    List<Booking> findByEquipmentIdAndStatusIn(
-            @Param("equipmentId") Long equipmentId,
-            @Param("statuses") Collection<BookingStatus> statuses);
+        @Query("select b from Booking b where b.equipment.id = :equipmentId and b.status in :statuses")
+        List<Booking> findByEquipmentIdAndStatusIn(
+                        @Param("equipmentId") Long equipmentId,
+                        @Param("statuses") Collection<BookingStatus> statuses);
 
-    @Query("""
-            SELECT CASE WHEN COUNT(b) > 0 THEN true ELSE false END
-            FROM Booking b
-            WHERE b.user.id = :userId
-              AND b.equipment.id = :equipmentId
-              AND b.startAt < :endAt
-              AND b.endAt > :startAt
-            """)
-    boolean existsOverlappingBooking(
-            @Param("userId") Long userId,
-            @Param("equipmentId") Long equipmentId,
-            @Param("startAt") Instant startAt,
-            @Param("endAt") Instant endAt);
+        @Query("""
+                        SELECT CASE WHEN COUNT(b) > 0 THEN true ELSE false END
+                                        FROM Booking b
+                                        WHERE b.user.id = :userId
+                                        AND b.equipment.id = :equipmentId
+                                        AND b.status IN :blockingStatuses
+                                        AND b.startAt < :endAt
+                                        AND b.endAt > :startAt
+                                        """)
+        boolean existsOverlappingBooking(
+                        @Param("userId") Long userId,
+                        @Param("equipmentId") Long equipmentId,
+                        @Param("blockingStatuses") Collection<BookingStatus> blockingStatuses,
+                        @Param("startAt") Instant startAt,
+                        @Param("endAt") Instant endAt);
 }
